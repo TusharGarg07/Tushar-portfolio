@@ -57,13 +57,33 @@ export default {
     }
   },
   whatIBuild: {
-    heading: "開発分野",
-    subtitle: "バックエンドエンジニアリング、製造自動化、環境分析、金融、バイオインフォマティクスの分野でデプロイされた本番環境向けソフトウェアシステム。",
-    items: [
-      { id: "backend-systems", title: "バックエンドシステム", tech: ["FastAPIサービス", "REST API", "認証", "データベース設計", "バックエンドアーキテクチャ"] },
-      { id: "full-stack-applications", title: "フルスタックアプリケーション", tech: ["React", "TypeScript", "PostgreSQL", "クラウドデプロイ", "エンドツーエンド開発"] },
-      { id: "ai-powered-products", title: "AI活用製品", tech: ["説明可能AI", "コンピュータビジョン", "予測分析", "意思決定支援システム"] },
-      { id: "cloud-deployment", title: "クラウド & デプロイ", tech: ["Docker", "AWS", "CI/CD", "本番環境ホスティング"] }
+    "heading": "設計の考え方",
+    "subtitle": "4つの場面を通して、設計で何を重視するかを紹介します。",
+    "items": [
+      {
+        "id": "submissions",
+        "label": "二重送信",
+        "question": "保存ボタンを2回押したら、データも2件作られる？",
+        "decision": "同じ操作として扱い、サーバーは新しいデータを作らず、最初の処理結果を返します。"
+      },
+      {
+        "id": "latency",
+        "label": "遅い回線",
+        "question": "街の表示が遅くても、作品は見られる？",
+        "decision": "見出しと作品へのリンクを先に表示し、地図は別に読み込んで、操作を妨げないようにします。"
+      },
+      {
+        "id": "job-failures",
+        "label": "ジョブの失敗",
+        "question": "処理が途中で失敗したら、再試行する？",
+        "decision": "同じ処理を繰り返しても安全な場合だけ再試行し、それ以外は失敗と対応が必要な箇所を表示します。"
+      },
+      {
+        "id": "uncertainty",
+        "label": "不確かな結果",
+        "question": "モデルの確信度が低くても、答えを一つに絞る？",
+        "decision": "不確かさと判断の根拠を示し、最終判断は人に委ねます。"
+      }
     ]
   },
   skills: [

@@ -129,13 +129,33 @@ export default {
     ]
   },
   whatIBuild: {
-    heading: "What I Build",
-    subtitle: "Production-grade software systems deployed across backend engineering, manufacturing automation, environmental analytics, finance, and bioinformatics.",
-    items: [
-      { id: "backend-systems", title: "Backend Systems", tech: ["FastAPI Services", "REST APIs", "Authentication", "Database Design", "Backend Architecture"] },
-      { id: "full-stack-applications", title: "Full Stack Applications", tech: ["React", "TypeScript", "PostgreSQL", "Cloud Deployment", "End-to-End Development"] },
-      { id: "ai-powered-products", title: "AI-Powered Products", tech: ["Explainable AI", "Computer Vision", "Predictive Analytics", "Decision Support Systems"] },
-      { id: "cloud-deployment", title: "Cloud & Deployment", tech: ["Docker", "AWS", "CI/CD", "Production Hosting"] }
+    "heading": "How I Build",
+    "subtitle": "Four situations that show how I make engineering decisions.",
+    "items": [
+      {
+        "id": "submissions",
+        "label": "Repeat submissions",
+        "question": "Someone clicks Save twice. Do we create two records?",
+        "decision": "Treat both clicks as one request. The server returns the original result instead of creating a duplicate."
+      },
+      {
+        "id": "latency",
+        "label": "Slow connections",
+        "question": "The city is still loading. Can visitors see my work?",
+        "decision": "Show the headline and project links first. Load the interactive map separately so it never blocks navigation."
+      },
+      {
+        "id": "job-failures",
+        "label": "Failed jobs",
+        "question": "A job fails halfway. Retry or stop?",
+        "decision": "Retry only when it is safe to repeat the work. Otherwise, show the failure and what needs attention."
+      },
+      {
+        "id": "uncertainty",
+        "label": "Uncertain results",
+        "question": "The model is unsure. Should the UI still show one answer?",
+        "decision": "Show the uncertainty and what led to the result. Let a person make the final call."
+      }
     ]
   },
   skills: [

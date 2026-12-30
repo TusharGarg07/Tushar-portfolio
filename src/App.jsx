@@ -1,3 +1,4 @@
+import TowerTeaser from './components/tower/TowerTeaser.jsx'
 import Navbar from './components/layout/Navbar.jsx'
 import Hero from './components/sections/Hero.jsx'
 import WhatIBuild from './components/sections/WhatIBuild.jsx'
@@ -9,45 +10,14 @@ import Certifications from './components/sections/Certifications.jsx'
 import Languages from './components/sections/Languages.jsx'
 import Contact from './components/sections/Contact.jsx'
 import Footer from './components/layout/Footer.jsx'
-import { LanguageProvider, useLanguage } from "./contexts/LanguageContext.jsx"
-import { useEffect, useRef, useState } from 'react'
+import { LanguageProvider } from "./contexts/LanguageContext.jsx"
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 
-function GlobalBackground() {
-  const { language } = useLanguage()
-  const isJP = language === 'jp'
+const ProjectTower = lazy(() => import('./components/tower/ProjectTower.jsx'))
 
-  return (
-    <div 
-      className="fixed inset-0 -z-50 transition-[background] duration-700 ease-in-out"
-      style={{
-        backgroundImage: isJP ? "url('/japan-bg.png')" : 'none',
-        backgroundSize: 'cover',
-        backgroundPosition: 'center top',
-        backgroundRepeat: 'no-repeat',
-        backgroundColor: '#0b1120',
-        ...(isJP ? {} : {
-          backgroundImage: 'radial-gradient(rgba(45,212,191,0.08) 1px, transparent 1px)',
-          backgroundSize: '32px 32px'
-        })
-      }}
-    >
-      <AnimatePresence>
-        {isJP && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.6 }}
-            className="absolute inset-0"
-            style={{
-              background: 'rgba(15, 8, 5, 0.4)' // Reduced global overlay to let individual section overlays work
-            }}
-          />
-        )}
-      </AnimatePresence>
-    </div>
-  )
+function GlobalBackground() {
+  return <div className="tg-global-backdrop" aria-hidden="true" />
 }
 
 export default function App() {
@@ -155,6 +125,8 @@ export default function App() {
   }
 
   const [activeSection, setActiveSection] = useState(getInitialSection)
+  const [entryFloor, setEntryFloor] = useState(3)
+  function openProject(floor){setEntryFloor(floor);setActiveSection('projects')}
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -450,7 +422,7 @@ export default function App() {
 
       const titles = {
         home: 'Tushar Garg | Portfolio',
-        'what-i-build': 'What I Build | Tushar Garg',
+        'what-i-build': 'How I Build | Tushar Garg',
         projects: 'Projects | Tushar Garg',
         experience: 'Experience | Tushar Garg',
         skills: 'Skills | Tushar Garg',
@@ -567,7 +539,7 @@ export default function App() {
       <div className="min-h-screen bg-transparent text-foreground relative z-0">
         <Navbar activeSection={activeSection} setActiveSection={setActiveSection} />
         <main className="pt-16">
-          <AnimatePresence mode="wait">
+          <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={activeSection}
               ref={mainRef}
@@ -579,12 +551,15 @@ export default function App() {
             >
               {activeSection === 'home' && (
                 <>
-                  <Hero />
+                  <Hero towerTeaser={<TowerTeaser onOpen={openProject} />} />
                   <WhatIBuild />
                 </>
               )}
               {activeSection === 'what-i-build' && <WhatIBuild />}
-              {activeSection === 'projects' && <Projects />}
+              {activeSection === 'projects' && (<>
+                <Suspense fallback={null}><ProjectTower key={entryFloor} initialProject={3-entryFloor} /></Suspense>
+                <Projects />
+              </>)}
               {activeSection === 'experience' && <Experience />}
               {activeSection === 'skills' && <Skills />}
               {activeSection === 'about' && <About />}

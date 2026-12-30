@@ -27,14 +27,10 @@ export default function About() {
         />
 
         <div className="mt-12 grid gap-8 md:grid-cols-2 md:gap-12">
-          {/* Left side - Profile visual */}
-          <div className="flex items-center justify-center">
-            <img
-              src={profile}
-              alt="Tushar Garg"
-              className="rounded-2xl object-cover w-full h-full shadow-2xl transition-transform duration-500 hover:scale-[1.02]"
-            />
-          </div>
+          <figure className="tg-about-portrait">
+            <img src={profile} alt="Tushar Garg" loading="lazy" decoding="async" />
+            <figcaption><strong>Tushar Garg</strong><span>{isJP ? 'ソフトウェアエンジニア' : 'Software engineer'}</span></figcaption>
+          </figure>
 
           {/* Right side - Text content */}
           <div className="flex flex-col justify-center space-y-8">
