@@ -1,32 +1,59 @@
-import BuildSnapshot from './BuildSnapshot.jsx'
-import ApprovalLift from './ApprovalLift.jsx'
-import { useState, useRef, useEffect } from 'react'
-import { useLanguage } from '../../contexts/LanguageContext.jsx'
-const floors=[
- {name:'FinKizuna ERP',level:'Penthouse',ja:'最上階',desc:['Follow an expense from receipt to approval.','領収書から経費承認までの流れを体験。'],steps:[['Receipt ready','領収書を準備'],['Awaiting review','承認待ち'],['Approved','承認済み']],actions:[['Submit receipt','領収書を提出'],['Approve as reviewer','承認する']],why:['Role permissions separate expense submission from approval.','申請者と承認者の権限を分離しています。']},
- {name:'DataFlowX',level:'Floor 03',ja:'3階',desc:['Follow a simulated job through its lifecycle.','サンプルジョブの処理状況を確認。'],steps:[['Sample ready','準備完了'],['Queued','待機中'],['Running','実行中'],['Completed','完了']],actions:[['Submit job','ジョブを送信'],['Start worker','処理を開始'],['Finish job','処理を完了']],why:['Background work and status tracking are separate from the request that starts the job. The computation is simulated.','ジョブの実行と進捗管理をリクエストから分離しています。計算処理はシミュレーションです。']},
- {name:'ZenKensa',level:'Floor 02',ja:'2階',desc:['You spot a thin scratch on a sample metal surface. What would you do?','金属表面に細い傷を見つけました。どう判断しますか？'],steps:[['Choose an inspection decision','検査結果を選択'],['Sample AI assessment: possible defect','AIの参考結果：欠陥の可能性']],actions:[['Flag for review','要確認として記録']],why:['AI provides a reference; the human inspector owns the final decision.','AIの判定は参考情報です。最終判断は検査員が行います。']},
- {name:'VERITAS',level:'Ground floor',ja:'1階・入口',desc:['View a mock environmental assessment as sensor readings change.','センサー値が変化した場合の環境リスク判定を確認。'],steps:[['Baseline sample','基準サンプル'],['Higher CO₂ and humidity flagged for review','CO₂と湿度の上昇を確認'],['Ventilation scenario recorded','換気シナリオを記録']],actions:[['Simulate sensor readings','センサー値を再現'],['Try a ventilation scenario','換気シナリオを試す']],why:['The assessment considers combinations of readings. These values are illustrative and not safety guidance.','複数の測定値を組み合わせて判定します。表示はサンプルで、安全性の判断には使えません。']}
-]
-export default function ProjectTower({directFinKizuna = false, initialProject = 0}) {
-  const jp=useLanguage().language==='jp', l=jp?1:0
-  const [selected,setSelected]=useState(initialProject),[step,setStep]=useState(0)
-  const f=floors[selected], heading=useRef(null)
-  useEffect(()=>{if(directFinKizuna) heading.current?.focus()},[directFinKizuna])
-  return <section className="tg-tower-projects" aria-labelledby="tg-tower-title">
-    <span className="tg-tower-kicker">{jp?'階を選ぶ':'Choose a floor'}</span>
-    <h2 id="tg-tower-title">{jp?'プロジェクトタワー':'Project Tower'}</h2>
-    <div className="tg-tower-layout">
-      <nav aria-label={jp?'プロジェクトの一覧':'Project floors'}>{floors.map((v,i)=><button key={v.name} type="button" aria-pressed={i===selected} onClick={()=>{setSelected(i);setStep(0)}}><small>{jp?v.ja:v.level}</small>{v.name}</button>)}</nav>
-      <article key={selected} className="tg-tower-demo">
-        <span className="tg-tower-kicker">{jp?'サンプルデータ':'Illustrative demo · mock data'}</span>
-        <h3 tabIndex={-1} ref={heading}>{f.name}</h3><p>{f.desc[l]}</p>
-        {selected===0 ? <ApprovalLift jp={jp} /> : <>
-        <div className="tg-tower-step" aria-live="polite">{f.steps[step][l]}</div>
-        <button type="button" onClick={()=>setStep(i=>(i+1)%f.steps.length)}>{f.actions[step]?.[l]??(jp?'もう一度':'Restart demo')}</button>
-        <BuildSnapshot project={f.name} jp={jp}><p>{f.why[l]}</p></BuildSnapshot>
-        </>}
-      </article>
-    </div>
-  </section>
+import {useEffect,useRef,useState} from 'react'
+import {useLanguage} from '../../contexts/LanguageContext.jsx'
+import {projects,cases} from './projectLiftData.js'
+import './ProjectLift.css'
+
+const clips={
+ 'FinKizuna ERP':'FinKizuna_Bilingual_Public_Interface.mp4',
+ DataFlowX:'DataFlowX_Public_Interface.mp4',
+ ZenKensa:'ZenKensa_Public_Interface.mp4',
+ VERITAS:'VERITAS_Public_Interface.mp4',
+}
+const summaries={
+ 1:['環境測定値と分析結果を解釈し、リスク情報を分かりやすく伝える研究デモ。','環境・健康',['測定値','リスク分析','説明可能なレポート']],
+ 2:['AIによる金属表面検査を支援し、検査結果を人が確認できるシステム。','製造・品質検査',['表面画像','AIの参考結果','人による確認']],
+ 3:['研究データと非同期ジョブの登録・進捗を管理するフルスタックのワークスペース。','研究データ管理',['データセット','バックグラウンド処理','進捗管理']],
+ 4:['領収書の提出から経費承認まで、権限を分けて管理する日英対応の業務システム。','企業財務・最上階',['領収書提出','担当者レビュー','承認結果']],
+}
+const jpCases={
+ 'FinKizuna ERP':{problem:'経費管理では、申請者と承認者の責任を明確にし、進捗が分かる仕組みが必要です。',approach:'日英対応の業務画面と権限管理を重視した経費申請・承認ワークフローです。',roles:[['React + TypeScript','複雑な業務画面を型安全で保守しやすく構成するため。'],['FastAPI','入力検証や一貫したサービス境界を実現するため。'],['PostgreSQL','業務データの整合性を守るため。'],['Docker / cloud','再現性のある環境と運用を支えるため。']],decisions:[['責任の分離','提出と承認は異なる責任です。役割の境界を明確にします。'],['進捗の可視化','利用者が現在の状態を理解できることを重視しています。']]},
+ DataFlowX:{problem:'研究データと長時間の処理では、安全な管理と進捗の可視化が必要です。',approach:'データの所有権、バックグラウンドジョブ、進捗管理を重視したシステムです。計算処理はサンプルです。',roles:[['Java 21 / Spring Boot','型安全で保守しやすい業務処理を構築するため。'],['PostgreSQL','関連データの整合性を確保するため。'],['React / TypeScript','画面の状態を分かりやすく管理するため。'],['JWT / Docker','認証と再現性のある環境を支えるため。']],decisions:[['非同期処理','時間のかかる処理によって通常の操作を止めないことを重視します。'],['所有権の確認','適切な利用者だけが対象データを使用できるようにします。']]},
+ ZenKensa:{problem:'金属表面の欠陥を安定して確認するために、検査を支援する仕組みが求められます。',approach:'コンピュータビジョンによる検査結果を、人が理解し確認できる形で提示するプロジェクトです。',roles:[['Python','画像分析や実験を効率的に行うため。'],['TensorFlow Lite','効率的なモデル推論のため。'],['FastAPI','結果を一貫した方法で提供するため。'],['Computer Vision','画像の特徴を検査の参考情報として活用するため。']],decisions:[['解釈しやすい結果','AIの検出結果を人が確認できるようにします。'],['過度な確信を避ける','モデルの出力は判断の参考として扱います。']]},
+ VERITAS:{problem:'個別の環境測定値だけでは、複合的なリスク情報を解釈しづらいことがあります。',approach:'環境データの分析と説明可能性を重視した研究デモです。医療上の判断には使用できません。',roles:[['Python / Pandas','環境データを整理・分析しやすくするため。'],['XGBoost','構造化データの関係性を分析するため。'],['SHAP','モデル出力への影響を解釈しやすくするため。'],['FastAPI / Docker','再現性のあるサービス環境を整えるため。']],decisions:[['説明可能性','結果だけでなくモデルの判断要因を理解できることを重視します。'],['利用範囲を明確にする','研究用のデモとして提示し、診断や医療上の推奨は行いません。']]},
+}
+const clipCaptions={
+ 'FinKizuna ERP':['Japanese to English interface switch.','日本語・英語の表示切り替え。'],
+ DataFlowX:['Sign-in to registration page navigation.','ログイン画面から登録画面への移動。'],
+ ZenKensa:['Inspection entry and image input interface.','検査情報・画像入力画面。'],
+ VERITAS:['Environmental scenario selection; no scan run.','環境シナリオの選択（分析は実行していません）。'],
+}
+const floorLabel=n=>n===4?'PH':String(n).padStart(2,'0')
+const levels=[4,3,2,1]
+const tabs=[['overview','Overview','概要'],['approach','Engineering Approach','設計思想'],['walkthrough','Walkthrough','動画紹介'],['decisions','Decisions','設計判断']]
+function Skyline({floor,index}){return <div className={'side '+(index?'right':'')}><div className="window"><div className="skyline" style={{transform:'translateY('+floor*12+'%)'}}>{[45,79,57,100,66,87,49].map((height,j)=><div key={j} className="building" style={{height:((height+(index?11:0)+j*3)%70+28)+'%'}}/>)}</div></div><div className="rail"/></div>}
+function Lobby({jp}){return <div className="room lobby-scene"><div className="lobby-view"><svg viewBox="0 0 580 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="tg-lift-night" x2="0" y2="1"><stop stopColor="#13213d"/><stop offset=".7" stopColor="#292d4c"/><stop offset="1" stopColor="#070d15"/></linearGradient><linearGradient id="tg-lift-floor" x2="0" y2="1"><stop stopColor="#253c4c"/><stop offset="1" stopColor="#080e1a"/></linearGradient><linearGradient id="tg-lift-light"><stop stopColor="#5adaff" stopOpacity="0"/><stop offset=".5" stopColor="#b7edf8"/><stop offset="1" stopColor="#5adaff" stopOpacity="0"/></linearGradient></defs><rect width="580" height="400" fill="url(#tg-lift-night)"/><circle cx="460" cy="66" r="22" fill="#f1decb" opacity=".64"/>{Array.from({length:14},(_,i)=>{const x=i*44-22,h=82+((i*47+29)%125),w=34+(i%3)*7,lights=[];for(let y=268-h+13;y<256;y+=13)for(let a=x+6;a<x+w-4;a+=9)if((a+y+i)%5!==0)lights.push(<rect key={a+','+y} x={a} y={y} width="3" height="4" fill={(i+y)%4===0?'#ffcf88':'#72d3f0'} opacity=".62"/>);return <g key={i}><rect x={x} y={268-h} width={w} height={h} fill={i%2?'#162d42':'#0d2036'} stroke="#34495f"/><path d={'M'+x+' '+(268-h)+'h'+w} stroke="#77c7e7" opacity=".45"/>{lights}</g>})}<rect y="270" width="580" height="130" fill="url(#tg-lift-floor)"/><path d="M0 285H580M0 320H580M0 364H580M30 400L225 270M170 400L265 270M410 400L315 270M550 400L355 270" fill="none" stroke="#5c8497" opacity=".38"/><path d="M0 268H580M0 399H580M24 28H556" stroke="url(#tg-lift-light)" strokeWidth="4"/><rect x="12" y="232" width="66" height="36" rx="3" fill="#172739" stroke="#7591a5"/><rect x="500" y="232" width="66" height="36" rx="3" fill="#172739" stroke="#7591a5"/>{[26,66,512,554].map(x=><circle key={x} cx={x} cy="210" r="14" fill="#304c4d"/>)}</svg><div className="lobby-glass"/></div><div className="lobby-marquee">{jp?'1階ロビー':'GROUND FLOOR'}<strong>Project District</strong>{jp?'おかえりなさい':'WELCOME BACK'}</div><div className="lobby-foot">{jp?'次のフロアを選択':'LOBBY · SELECT YOUR NEXT DESTINATION'}</div></div>}
+function CaseStudy({project,jp,onClose}){const [view,setView]=useState('overview'),dialog=useRef(null),body=useRef(null);const c=jp?jpCases[project.name]:cases[project.name],t=(a,b)=>jp?b:a
+useEffect(()=>{const d=dialog.current;if(d&&!d.open)d.showModal();return()=>{if(d?.open)d.close()}},[])
+useEffect(()=>{if(body.current)body.current.scrollTop=0},[view])
+return <dialog ref={dialog} className="exhibit" aria-labelledby="tg-exhibit-title" onCancel={e=>{e.preventDefault();onClose()}}><div className="exhibit-bar"><span>{t('FLOOR','フロア')} {project.label} / {project.name.toUpperCase()}</span><button onClick={onClose}>{t('← Back to elevator','← エレベーターへ戻る')}</button></div><div className="exhibit-grid"><nav className="exhibit-nav" aria-label={t('Case study sections','作品紹介メニュー')}><div className="nav-caption">{t('EXHIBITION GUIDE','展示ガイド')}</div>{tabs.map(([id,en,ja],i)=><button type="button" className={'exhibit-tab '+(id===view?'active':'')} key={id} aria-current={id===view?'page':undefined} onClick={()=>setView(id)}><span>0{i+1}</span>{t(en,ja)}</button>)}<a className="exhibit-live" href={project.demo} target="_blank" rel="noopener noreferrer">{t('Open live demo ↗','ライブデモを開く ↗')}</a></nav><section className="exhibit-body" ref={body}><div className="exhibit-eyebrow">{tabs.find(x=>x[0]===view)?.[jp?2:1]}</div><h2 id="tg-exhibit-title">{project.name}</h2>
+{view==='overview'&&<><p>{c.approach}</p><div className="exhibit-cards"><div className="exhibit-card"><b>{t('THE PROBLEM','課題')}</b><p>{c.problem}</p></div><div className="exhibit-card"><b>{t('THE APPROACH','取り組み')}</b><p>{c.approach}</p></div></div><div className="public-scope"><b>{t('PROJECT FOCUS','プロジェクトの焦点')}</b><p>{t('Explore the engineering approach, public demonstration and selected design decisions in the next sections.','設計思想、公開デモ、技術的な判断について次の項目で紹介します。')}</p></div></>}
+{view==='approach'&&<><p>{t('Technology choices and engineering judgment, without exposing private implementation details.','実装の詳細に立ち入らず、技術の選択と設計思想を紹介します。')}</p><div className="approach-heading"><span>01</span><div><b>{t('Technology in context','技術の活用')}</b><small>{t('Why these tools were useful','技術選択の理由')}</small></div></div><div className="tech-roles">{c.roles.map(([title,desc])=><div className="tech-role" key={title}><b>{title}</b><p>{desc}</p></div>)}</div><div className="public-scope"><b>{t('ENGINEERING RESPONSIBILITY','技術者としての責任')}</b><p>{t('I share design principles and visible product experience while protecting implementation details and sensitive data.','設計思想と利用者向けの体験を紹介しつつ、実装の詳細や機密データを保護します。')}</p></div></>}
+{view==='walkthrough'&&<><p>{t('A five-second highlight from the actual public project interface.','実際の公開画面を使った5秒のハイライト。')}</p><div className="capture-video"><video controls playsInline preload="metadata" src={'/project-clips/'+clips[project.name]} aria-label={project.name+' '+t('public interface clip','公開画面の動画')}/></div><div className="walk-description">{clipCaptions[project.name][jp?1:0]}</div></>}
+{view==='decisions'&&<><p>{t('The reasoning behind the system design.','設計判断の背景にある考え方。')}</p>{c.decisions.map(([title,desc])=><div className="decision" key={title}><b>{title}</b><p>{desc}</p></div>)}</>}</section></div></dialog>}
+export default function ProjectTower({initialFloor=0,onBack}) {
+ const jp=useLanguage().language==='jp',t=(a,b)=>jp?b:a
+ const [current,setCurrent]=useState(0),[shown,setShown]=useState(0),[target,setTarget]=useState(0),[moving,setMoving]=useState(false),[open,setOpen]=useState(false),[seenLobby,setSeenLobby]=useState(false),[exhibit,setExhibit]=useState(null)
+ const currentRef=useRef(0),busy=useRef(false),timers=useRef([]),caseButton=useRef(null),reduce=useRef(false)
+ const queue=(fn,ms)=>{const id=window.setTimeout(fn,reduce.current?Math.min(ms,10):ms);timers.current.push(id)}
+ function travel(next){if(busy.current||next===currentRef.current||next<0||next>4)return;busy.current=true;setMoving(true);setTarget(next);setOpen(false);const from=currentRef.current,step=next>from?1:-1;let elapsed=620;for(let n=from+step;;n+=step){const x=n;queue(()=>setShown(x),elapsed);elapsed+=230;if(n===next)break}queue(()=>{currentRef.current=next;setCurrent(next);if(next===0)setSeenLobby(true);setOpen(true);setMoving(false);busy.current=false},elapsed+140)}
+ useEffect(()=>{reduce.current=window.matchMedia('(prefers-reduced-motion: reduce)').matches; if(initialFloor>0)queue(()=>travel(initialFloor),400);return()=>{timers.current.forEach(clearTimeout);timers.current=[];busy.current=false}},[initialFloor])
+ const p=projects[current], dir=target>current?'▲':'▼',accent=p?.accent??'#71e8fd'
+ const closeCase=()=>{setExhibit(null);requestAnimationFrame(()=>caseButton.current?.focus())}
+ return <section className="tg-cinematic-lift" style={{'--accent':accent}} aria-label={t('Project Tower','プロジェクトタワー')} lang={jp?'ja':'en'}><div className="layout entry-flow">
+ <div className="title"><div><div className="eyebrow">{t('Enter the project district','プロジェクト地区へ')}</div><h2>{t('Project Tower.','プロジェクトタワー。')}</h2></div><p>{t('Step inside. Every floor opens into a different engineering problem and the system I built to solve it.','各フロアで、解決した課題と構築したシステムを紹介します。')}</p></div>
+ <div className="cabin" aria-label={t('Cinematic elevator','エレベーター')}><Skyline floor={shown} index={0}/><div className="center"><div className="ceiling"/><div className="floor-display"><b>{floorLabel(shown)}</b><span>{moving?<>{dir}<br/>{t('IN TRANSIT','移動中')}</>:<>●<br/>{current?t('ARRIVED','到着'):t('GROUND LEVEL','ロビー')}</>}</span></div><div className={'portal '+(open?'open':'')}>
+ {p?<div className="room"><div className="room-top"><span>{jp?summaries[current][1]:p.type}</span><span>{t('FLOOR','フロア')} {p.label}</span></div><h2>{p.name}</h2><p>{jp?summaries[current][0]:p.text}</p><small>{t('ENGINEERING WORKFLOW','システムの概要')}</small><div className="workspace">{(jp?summaries[current][2]:p.nodes).map((n,i)=><div key={n} className="node"><i>0{i+1}</i>{n}</div>)}</div><div className="terminal"><div className="term-screen" aria-hidden="true"><div className="term-grid"/><span className="term-reticle">⌖</span><span className="term-led"/></div><div className="term-info"><div className="term-kicker">{t('ACCESS TERMINAL · EXTERNAL DEMO','アクセス端末 · 公開デモ')}</div><a className="term-launch" href={p.demo} target="_blank" rel="noopener noreferrer">{t('Launch system','システムを起動')} <span>↗</span></a><small>{t('Opens the actual project in a new tab','実際の作品を別のタブで開く')}</small></div></div><div className="room-actions"><button ref={caseButton} type="button" className="case" aria-haspopup="dialog" onClick={()=>setExhibit(p)}>{t('Explore the case study ↗','作品紹介を見る ↗')}</button></div></div>:seenLobby?<Lobby jp={jp}/>:<div className="room"/>}
+ <div className="door left"><div className="stripe"/></div><div className="door right"><div className="stripe"/></div><div className="door-label"><strong>{moving?t('IN TRANSIT','移動中'):'WELCOME'}</strong><span>{moving?t('Destination ','行先 ')+(target?floorLabel(target):'G'):t('Select a floor','フロアを選択')}</span></div></div></div><Skyline floor={shown} index={1}/></div>
+ <aside className="control"><div className="panel-title">{t('Destination control','行先選択')}</div><div className="panel-display"><b>{shown?floorLabel(shown):'G'}</b><span aria-live="polite">{moving?<>{t('IN TRANSIT','移動中')}<br/>{target>current?t('ASCENDING','上昇中'):t('DESCENDING','下降中')}</>:<>{current?t('ARRIVED','到着'):seenLobby?t('LOBBY','ロビー'):t('READY','準備完了')}<br/>{open?t('DOORS OPEN','ドア開'):t('SELECT FLOOR','フロアを選択')}</>}</span></div>{levels.map(i=><button key={i} type="button" className={'floor-button '+((moving?target:current)===i?'active':'')} disabled={moving} aria-pressed={(moving?target:current)===i} onClick={()=>travel(i)}><span className="number">{floorLabel(i)}</span><span className="label">{projects[i].name}<small>{jp?summaries[i][1]:['','Environmental health','AI inspection','Research workflows','Enterprise finance'][i]}</small></span></button>)}<button className="lobby" disabled={moving||current===0} onClick={()=>travel(0)}>{t('Return to lobby','ロビーへ戻る')}</button></aside>
+ <div className="caption"><span><strong>{t('Four projects. Four floors.','4つのプロジェクト、4つのフロア。')}</strong> {t('One continuous experience.','ひとつの体験。')}</span><button className="lobby" style={{width:'auto',margin:0}} onClick={onBack}>{t('← Back to city','← 街へ戻る')}</button></div></div>{exhibit&&<CaseStudy project={exhibit} jp={jp} onClose={closeCase}/>}</section>
 }

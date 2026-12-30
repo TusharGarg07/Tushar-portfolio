@@ -125,8 +125,11 @@ export default function App() {
   }
 
   const [activeSection, setActiveSection] = useState(getInitialSection)
-  const [entryFloor, setEntryFloor] = useState(3)
-  function openProject(floor){setEntryFloor(floor);setActiveSection('projects')}
+  const [entryFloor, setEntryFloor] = useState(null)
+  function openProject(floor){setEntryFloor(floor+1);setActiveSection('projects')}
+  function navigateSection(next){if(next==='projects')setEntryFloor(null);setActiveSection(next)}
+
+  useEffect(()=>{if(activeSection!=='projects')setEntryFloor(null)},[activeSection])
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -537,7 +540,7 @@ export default function App() {
     <LanguageProvider>
       <GlobalBackground />
       <div className="min-h-screen bg-transparent text-foreground relative z-0">
-        <Navbar activeSection={activeSection} setActiveSection={setActiveSection} />
+        <Navbar activeSection={activeSection} setActiveSection={navigateSection} />
         <main className="pt-16">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
@@ -557,8 +560,8 @@ export default function App() {
               )}
               {activeSection === 'what-i-build' && <WhatIBuild />}
               {activeSection === 'projects' && (<>
-                <Suspense fallback={null}><ProjectTower key={entryFloor} initialProject={3-entryFloor} /></Suspense>
-                <Projects />
+                <Suspense fallback={null}><ProjectTower key={entryFloor ?? "lobby"} initialFloor={entryFloor ?? 0} onBack={()=>navigateSection("home")} /></Suspense>
+                <Projects additionalOnly />
               </>)}
               {activeSection === 'experience' && <Experience />}
               {activeSection === 'skills' && <Skills />}

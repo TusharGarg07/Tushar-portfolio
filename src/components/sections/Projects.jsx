@@ -6,7 +6,7 @@ import Card from '../ui/Card.jsx'
 import Button from '../ui/Button.jsx'
 import SectionTitle from '../ui/SectionTitle.jsx'
 
-export default function Projects() {
+export default function Projects({additionalOnly=false}) {
   const { language } = useLanguage()
   const isJP = language === 'jp'
   const content = isJP ? jp : en
@@ -22,12 +22,12 @@ export default function Projects() {
 
       <Container className="relative z-10">
         <SectionTitle
-          title={isJP ? "製品プロジェクト & ライブデプロイ" : "Production Projects & Live Deployments"}
+          title={additionalOnly ? (isJP ? "その他のプロジェクト" : "More Projects") : (isJP ? "製品プロジェクト & ライブデプロイ" : "Production Projects & Live Deployments")}
           subtitle={isJP ? "製造、環境分析、バイオインフォマティクスの分野で構築・デプロイされたプロダクション指向のソフトウェアシステムの選集。" : "A collection of production-oriented software systems built and deployed across manufacturing, environmental analytics, and bioinformatics."}
         />
 
         <div className="mt-8 grid gap-6 md:grid-cols-2">
-          {content.projects.map((project) => {
+          {content.projects.filter(project=>!additionalOnly || !["finkizuna","dataflowx","veritas","zenkensa"].includes(project.id)).map((project) => {
             const liveUrl = project.liveUrl
             const hasLiveDemo = !!liveUrl
             
