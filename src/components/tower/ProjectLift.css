@@ -54,3 +54,9 @@
 @media(prefers-reduced-motion:reduce){.tg-cinematic-lift .entry-flow{animation:none}}
 
 .tg-cinematic-lift .exhibit{margin:auto}
+
+/* Keep the elevator room anchored while switching floors and focusing controls. */
+.tg-cinematic-lift .room{overflow:clip}
+.tg-cinematic-lift .portal.open .door{pointer-events:none}
+.tg-cinematic-lift .portal:not(.open) .room{pointer-events:none}
+@media(max-width:700px){.tg-cinematic-lift .portal{min-height:480px}.tg-cinematic-lift .room{min-height:480px;height:auto;justify-content:flex-start}.tg-cinematic-lift .room.lobby-scene{justify-content:stretch}}
