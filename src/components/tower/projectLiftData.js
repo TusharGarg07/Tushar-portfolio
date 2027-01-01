@@ -43,7 +43,7 @@ export const projects = {
   },
   "4": {
     "label": "PH",
-    "type": "ENTERPRISE SYSTEMS · PENTHOUSE",
+    "type": "Enterprise systems",
     "name": "FinKizuna ERP",
     "demo": "https://fin-kizuna-erp-i5o9.vercel.app/",
     "accent": "#f1cf86",
@@ -83,7 +83,7 @@ export const cases = {
         "Relational consistency matters when business records and decisions must remain dependable."
       ],
       [
-        "Docker / cloud",
+        "Docker and cloud",
         "Reproducible environments make delivery and maintenance more predictable."
       ]
     ],
@@ -126,7 +126,7 @@ export const cases = {
     ],
     "roles": [
       [
-        "Java 21 / Spring Boot",
+        "Java 21 and Spring Boot",
         "A typed backend framework makes complex workflows maintainable and supports asynchronous work."
       ],
       [
@@ -134,11 +134,11 @@ export const cases = {
         "Relational integrity helps preserve consistency across related records."
       ],
       [
-        "React / TypeScript",
+        "React and TypeScript",
         "Typed UI components make application state easier to reason about."
       ],
       [
-        "JWT / Docker",
+        "JWT and Docker",
         "Authentication and reproducible environments are core engineering concerns."
       ]
     ],
@@ -232,7 +232,7 @@ export const cases = {
     ],
     "roles": [
       [
-        "Python / Pandas",
+        "Python and Pandas",
         "Structured data processing helps make environmental measurements usable."
       ],
       [
@@ -244,7 +244,7 @@ export const cases = {
         "Explainability helps people understand the factors behind a model output."
       ],
       [
-        "FastAPI / Docker",
+        "FastAPI and Docker",
         "Consistent APIs and reproducible environments make a research demo easier to operate."
       ]
     ],

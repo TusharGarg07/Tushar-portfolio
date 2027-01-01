@@ -20,7 +20,7 @@ export default function ApprovalLift({jp=false}) {
     s.status==='approved'?t('Approved. Receipt FR-024 reached the penthouse.','承認済み。領収書 FR-024 が最上階に到着しました。'):
     s.status==='pending'?t('Waiting for approval. Try approving as an employee or switch roles.','承認待ちです。社員として承認を試すか、役割を切り替えてください。'):
     t('A sample ¥4,800 travel receipt is ready at the lobby.','4,800円の交通費領収書がロビーにあります。')
-  const statuses={submitted:t('Employee submitted the receipt','社員が領収書を提出'),denied:t('Employee approval denied · receipt unchanged','社員の承認を拒否・領収書の状態は変更なし'),approved:t('Reviewer approved the receipt','承認者が領収書を承認')}
+  const statuses={submitted:t('Employee submitted the receipt','社員が領収書を提出'),denied:t('Employee approval denied. Receipt unchanged.','社員の承認を拒否・領収書の状態は変更なし'),approved:t('Reviewer approved the receipt','承認者が領収書を承認')}
   return <>
    <div className="tg-lift-layout">
     <div className="tg-lift" data-status={s.status} data-denied={s.denied} aria-hidden="true">

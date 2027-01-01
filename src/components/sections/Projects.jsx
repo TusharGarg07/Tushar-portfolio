@@ -1,3 +1,4 @@
+import BioResearchLab from '../bio/BioResearchLab.jsx'
 import { useLanguage } from "../../contexts/LanguageContext.jsx"
 import en from "../../content/en"
 import jp from "../../content/jp"
@@ -23,11 +24,12 @@ export default function Projects({additionalOnly=false}) {
       <Container className="relative z-10">
         <SectionTitle
           title={additionalOnly ? (isJP ? "その他のプロジェクト" : "More Projects") : (isJP ? "製品プロジェクト & ライブデプロイ" : "Production Projects & Live Deployments")}
-          subtitle={isJP ? "製造、環境分析、バイオインフォマティクスの分野で構築・デプロイされたプロダクション指向のソフトウェアシステムの選集。" : "A collection of production-oriented software systems built and deployed across manufacturing, environmental analytics, and bioinformatics."}
+          subtitle={additionalOnly ? (isJP ? "生命科学とソフトウェア工学をつなぐ研究。" : "Research at the intersection of biology and software engineering.") : isJP ? "製造、環境分析、バイオインフォマティクスの分野で構築・デプロイされたプロダクション指向のソフトウェアシステムの選集。" : "A collection of production-oriented software systems built and deployed across manufacturing, environmental analytics, and bioinformatics."}
         />
 
-        <div className="mt-8 grid gap-6 md:grid-cols-2">
-          {content.projects.filter(project=>!additionalOnly || !["finkizuna","dataflowx","veritas","zenkensa"].includes(project.id)).map((project) => {
+        {additionalOnly && <div className="mt-8"><BioResearchLab project={content.projects.find(p=>p.id==="hiv-drug-resistance")} /></div>}
+        <div className={additionalOnly?"hidden":"mt-8 grid gap-6 md:grid-cols-2"}>
+          {content.projects.filter(project=>!additionalOnly).map((project) => {
             const liveUrl = project.liveUrl
             const hasLiveDemo = !!liveUrl
             

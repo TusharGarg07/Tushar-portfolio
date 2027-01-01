@@ -2,7 +2,7 @@ export default {
   hero: {
     greeting: "Hi, I'm",
     name: "Tushar Garg",
-    label: "/ SOFTWARE ENGINEER",
+    label: "Software engineer",
     headline: "Software Engineer",
     subline: "Building production-grade software systems, scalable backend services, and AI-powered applications deployed across manufacturing, environmental analytics, finance, and bioinformatics.",
     availability: "Currently open to Software Engineering, Backend, Full Stack, and Japan-based opportunities.",
@@ -15,8 +15,8 @@ export default {
       contactMe: "Contact Me"
     },
     quickCards: [
-      { label: "/ ABOUT ME", title: "About Me", text: "Software Engineer building production-grade backend, full-stack, cloud, and AI-powered systems across finance, research data processing, manufacturing, environmental analytics, and bioinformatics.", linkText: "Learn More →", linkHref: "#about" },
-      { label: "/ MY WORK", title: "Key Projects", text: "FinKizuna ERP, DataFlowX, VERITAS, ZenKensa, and HIV Drug Resistance — software systems built around real engineering problems, security, automation, and measurable outcomes.", linkText: "Browse Projects →", linkHref: "#projects" }
+      { label: "About me", title: "About Me", text: "Software Engineer building production-grade backend, full-stack, cloud, and AI-powered systems across finance, research data processing, manufacturing, environmental analytics, and bioinformatics.", linkText: "Learn More →", linkHref: "#about" },
+      { label: "My work", title: "Key Projects", text: "FinKizuna ERP, DataFlowX, VERITAS, ZenKensa, and HIV Drug Resistance. These are software systems built around real engineering problems, security, automation, and measurable outcomes.", linkText: "Browse Projects →", linkHref: "#projects" }
     ],
     socialLinks: [
       { platform: "LinkedIn", href: "https://www.linkedin.com/in/tushargarg25" },
@@ -41,7 +41,7 @@ export default {
     paragraphs: [
       "Software Engineer focused on backend systems, cloud-native applications, and AI-powered products.",
       "Built solutions across finance, manufacturing, environmental analytics, and bioinformatics.",
-      "Experienced across the full development lifecycle — from system design and backend architecture to deployment and optimization."
+      "Experienced across the full development lifecycle, from system design and backend architecture to deployment and optimization."
     ],
     education: {
       title: "Education",
@@ -55,7 +55,7 @@ export default {
     {
       id: "dataflowx",
       title: "DataFlowX Research Data Processing Platform",
-      description: "Built a modular research data processing platform with secure JWT authentication, ownership-based authorization, dataset management, persistent asynchronous job processing, dashboard APIs, and a React/TypeScript frontend.",
+      description: "Built a modular research data processing platform with secure JWT authentication, ownership-based authorization, dataset management, persistent asynchronous job processing, dashboard APIs, and a React and TypeScript frontend.",
       impact: "Implemented production-minded backend architecture with persistent job lifecycle tracking, validation, testing, and CI/CD hardening.",
       technologies: ["React", "TypeScript", "Java 21", "Spring Boot", "PostgreSQL", "JWT", "Docker"],
       githubUrl: "https://github.com/TusharGarg07/DataFlowX",
@@ -106,7 +106,7 @@ export default {
       {
         id: "zenkensa",
         role: "Software & Manufacturing Systems Intern",
-        company: "ZenKensa – Manufacturing Inspection System",
+        company: "ZenKensa Manufacturing Inspection System",
         duration: "Dec 2025 – May 2026",
         points: [
           "Developed and supported software components for AI-assisted manufacturing inspection systems.",
@@ -179,7 +179,7 @@ export default {
   languages: [
     { name: "English", level: "Professional Proficiency" },
     { name: "Hindi", level: "Native" },
-    { name: "Japanese", level: "Intermediate Professional Working Proficiency (JLPT N3 | JLPT N2 Candidate)" },
+    { name: "Japanese", level: "Intermediate Professional Working Proficiency (JLPT N3, preparing for N2)" },
     { name: "Russian", level: "Beginner (A1)" }
   ],
   skillsSubtitle: "Technical expertise across software engineering, backend development, cloud technologies, data analytics, and AI-powered applications.",
